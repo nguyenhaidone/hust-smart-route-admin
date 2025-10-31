@@ -21,6 +21,10 @@ export function DriverStatusBadge({ status }: DriverStatusBadgeProps) {
       label: "Không hoạt động",
       className: "bg-gray-100 text-gray-800 hover:bg-gray-100",
     },
+    SCHEDULER: {
+      label: "Đã được gán lộ trình",
+      className: "bg-gray-100 text-gray-800 hover:bg-gray-100",
+    },
   }
 
   const config = statusConfig[status]

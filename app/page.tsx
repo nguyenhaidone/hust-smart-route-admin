@@ -57,7 +57,7 @@ function DashboardContent() {
   // Chart data - Orders by status
   const ordersByStatus = [
     { name: "Tạo mới", value: orders.filter((o) => o.status === "CREATED").length, fill: "#3b82f6" },
-    { name: "Gán tài xế", value: orders.filter((o) => o.status === "ASSIGNED").length, fill: "#f59e0b" },
+    { name: "Gán tài xế", value: orders.filter((o) => o.status === "SCHEDULER").length, fill: "#f59e0b" },
     { name: "Đang giao", value: orders.filter((o) => o.status === "IN_PROGRESS").length, fill: "#8b5cf6" },
     { name: "Hoàn thành", value: orders.filter((o) => o.status === "COMPLETED").length, fill: "#10b981" },
     { name: "Hủy", value: orders.filter((o) => o.status === "CANCELLED").length, fill: "#ef4444" },

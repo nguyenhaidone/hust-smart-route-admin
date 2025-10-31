@@ -9,7 +9,10 @@ export interface User {
   role: "ADMIN" | "DRIVER" | "USER"
   avatar?: string
   phone?: string
-  createdAt: string
+  licensePlate?: string
+  vehicleType?: string
+  status?: string
+  createdAt?: string
 }
 
 export interface AuthContextType {
@@ -35,7 +38,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Initialize auth state from localStorage
   useEffect(() => {
     const storedUser = localStorage.getItem("auth_user")
     if (storedUser) {
@@ -52,44 +54,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     setIsLoading(true)
     try {
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // Mock validation
       if (!email || !password) {
-        throw new Error("Email và mật khẩu không được để trống")
+        throw new Error("Email va mat khau khong duoc de trong")
       }
 
-      // Mock admin user for testing
-      if (email === "admin@example.com" && password === "admin123") {
-        const adminUser: User = {
-          id: "admin-001",
-          email: "admin@example.com",
-          name: "Admin User",
-          role: "ADMIN",
-          phone: "+84912345678",
-          createdAt: new Date().toISOString(),
+      const response = await fetch("http://localhost:8080/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: email,
+          password,
+        }),
+      })
+
+      if (!response.ok) {
+        let message = "Dang nhap that bai"
+        try {
+          const errorData = await response.json()
+          if (typeof errorData?.message === "string" && errorData.message.trim().length > 0) {
+            message = errorData.message
+          }
+        } catch {
+          // ignore JSON parse error and keep default message
         }
-        setUser(adminUser)
-        localStorage.setItem("auth_user", JSON.stringify(adminUser))
-        return
+        throw new Error(message)
       }
 
-      // Mock regular user
-      if (email && password.length >= 6) {
-        const newUser: User = {
-          id: `user-${Date.now()}`,
-          email,
-          name: email.split("@")[0],
-          role: "USER",
-          createdAt: new Date().toISOString(),
-        }
-        setUser(newUser)
-        localStorage.setItem("auth_user", JSON.stringify(newUser))
-        return
+      const data = await response.json()
+      if (!data?.accessToken) {
+        throw new Error("Phan hoi khong hop le tu may chu")
       }
 
-      throw new Error("Email hoặc mật khẩu không chính xác")
+      const apiUser = data.user ?? {}
+      const loggedInUser: User = {
+        id: apiUser.id ? String(apiUser.id) : `user-${Date.now()}`,
+        email: apiUser.username ?? email,
+        name: apiUser.name ?? apiUser.username ?? email,
+        role: (apiUser.role as User["role"]) ?? "USER",
+        phone: apiUser.phone,
+        licensePlate: apiUser.licensePlate,
+        vehicleType: apiUser.vehicleType,
+        status: apiUser.status,
+        createdAt: apiUser.createdAt,
+      }
+
+      localStorage.setItem("auth_token", data.accessToken)
+      if (data.tokenType) {
+        localStorage.setItem("auth_token_type", data.tokenType)
+      }
+      setUser(loggedInUser)
+      localStorage.setItem("auth_user", JSON.stringify(loggedInUser))
     } finally {
       setIsLoading(false)
     }
@@ -98,23 +114,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = async (email: string, password: string, name: string) => {
     setIsLoading(true)
     try {
-      // Simulate API call delay
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      // Mock validation
       if (!email || !password || !name) {
-        throw new Error("Vui lòng điền đầy đủ thông tin")
+        throw new Error("Vui long dien day du thong tin")
       }
 
       if (password.length < 6) {
-        throw new Error("Mật khẩu phải có ít nhất 6 ký tự")
+        throw new Error("Mat khau phai co it nhat 6 ky tu")
       }
 
       if (!email.includes("@")) {
-        throw new Error("Email không hợp lệ")
+        throw new Error("Email khong hop le")
       }
 
-      // Create new user
       const newUser: User = {
         id: `user-${Date.now()}`,
         email,
@@ -133,11 +146,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithGoogle = async (googleUser: GoogleUser) => {
     setIsLoading(true)
     try {
-      // Simulate API call delay
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      // Create user from Google data
-      const user: User = {
+      const userFromGoogle: User = {
         id: `google-${googleUser.id}`,
         email: googleUser.email,
         name: googleUser.name,
@@ -146,8 +157,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         createdAt: new Date().toISOString(),
       }
 
-      setUser(user)
-      localStorage.setItem("auth_user", JSON.stringify(user))
+      setUser(userFromGoogle)
+      localStorage.setItem("auth_user", JSON.stringify(userFromGoogle))
     } finally {
       setIsLoading(false)
     }
@@ -156,6 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null)
     localStorage.removeItem("auth_user")
+    localStorage.removeItem("auth_token")
+    localStorage.removeItem("auth_token_type")
   }
 
   return (

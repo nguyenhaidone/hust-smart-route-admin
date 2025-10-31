@@ -17,7 +17,7 @@ export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
       label: "Tạo mới",
       className: "bg-blue-100 text-blue-800 hover:bg-blue-100",
     },
-    ASSIGNED: {
+    SCHEDULER: {
       label: "Gán tài xế",
       className: "bg-amber-100 text-amber-800 hover:bg-amber-100",
     },

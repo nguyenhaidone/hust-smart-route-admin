@@ -49,7 +49,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Email</label>
               <Input
-                type="email"
+                // type="email"
                 placeholder="admin@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
